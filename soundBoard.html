@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Soothing Soundboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* ==== Global styles ==== */
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family:'Inter', sans-serif;
+  background: linear-gradient(120deg, #f6eef8, #eefaf6);
+  background-size: 400% 400%;
+  animation: gradientShift 30s ease infinite;
+  padding: 20px;
+  -webkit-font-smoothing:antialiased;
+}
+@keyframes gradientShift {
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+.bokeh {
+  position:fixed; border-radius:50%; filter:blur(25px);
+  opacity:0.15; pointer-events:none; z-index:0; mix-blend-mode:screen;
+}
+.b1{width:240px;height:240px;left:5%;top:10%;background:#f7e7fb;animation: drift1 26s ease-in-out infinite;}
+.b2{width:300px;height:300px;right:8%;top:35%;background:#e8f8f4;animation: drift2 30s ease-in-out infinite;}
+.b3{width:180px;height:180px;left:20%;bottom:10%;background:#e8f2ff;animation: drift3 36s ease-in-out infinite;}
+@keyframes drift1{0%{transform:translateY(0)}50%{transform:translateY(-40px)}100%{transform:translateY(0)}}
+@keyframes drift2{0%{transform:translateY(0)}50%{transform:translateY(-60px)}100%{transform:translateY(0)}}
+@keyframes drift3{0%{transform:translateY(0)}50%{transform:translateY(-30px)}100%{transform:translateY(0)}}
+
+/* ==== Layout ==== */
+.wrap { max-width:1200px; margin:0 auto; position:relative; z-index:1; }
+header {
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  margin-bottom:20px;
+}
+.brand { font-size:1.5rem; font-weight:600; color:#09323a; }
+.subtitle { font-size:1rem; color:#3f5257; }
+.controls { margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+.btn {
+  padding:12px 16px; border-radius:12px; border:none; font-weight:600;
+  cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+.btn.main { background:linear-gradient(90deg,#a8e3d7,#d6ebff); color:#053233; }
+.btn.stop { background:linear-gradient(90deg,#ffd7d7,#ffd0c2); color:#5a0505; }
+
+/* ==== Grid ==== */
+.grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
+}
+.card {
+  background:rgba(255,255,255,0.65); border-radius:16px;
+  backdrop-filter:blur(10px) saturate(120%);
+  padding:16px; box-shadow:0 8px 32px rgba(0,0,0,0.08);
+  display:flex; flex-direction:column; gap:10px;
+}
+.icon { font-size:1.8rem; }
+.playBtn {
+  padding:10px; border-radius:8px; border:none; font-weight:700;
+  background:linear-gradient(90deg,#bff2e6,#dceeff); color:#053233;
+}
+.playBtn.playing { background:linear-gradient(90deg,#fbd3e0,#ffd8b4); color:#5a0505; }
+input[type="range"] {
+  width:100%; height:8px; border-radius:6px;
+  background:linear-gradient(90deg,#e7fafa,#eef3ff);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance:none; width:18px; height:18px; border-radius:50%;
+  background:#fff; box-shadow:0 4px 10px rgba(0,0,0,0.12);
+}
+.meta { font-size:0.85rem; color:#3f5257; }
+
+/* ==== Footer ==== */
+footer { text-align:center; margin-top:20px; font-size:0.9rem; color:#3f5257; }
+</style>
+</head>
+<body>
+<div class="bokeh b1"></div>
+<div class="bokeh b2"></div>
+<div class="bokeh b3"></div>
+
+<div class="wrap">
+<header>
+  <div class="brand">🎧 Soothing Soundboard</div>
+  <div class="subtitle">Mix gentle loops — relax, focus or sleep</div>
+  <div class="controls">
+    <button id="stopAll" class="btn stop">Stop All</button>
+    <button id="muteAll" class="btn main">Mute All</button>
+  </div>
+</header>
+
+<section class="grid" id="grid"></section>
+<footer>Offline-ready • Replace placeholders with Base64 audio for full sounds.</footer>
+</div>
+
+<script>
+const sounds = [
+  { name:"Rain", emoji:"🌧️", base64:"data:audio/mp3;base64,AAA..." },
+  { name:"Ocean Waves", emoji:"🌊", base64:"data:audio/mp3;base64,AAA..." },
+  { name:"Fireplace", emoji:"🔥", base64:"data:audio/mp3;base64,AAA..." },
+  { name:"Forest Birds", emoji:"🕊️", base64:"data:audio/mp3;base64,AAA..." },
+  { name:"Wind", emoji:"🍃", base64:"data:audio/mp3;base64,AAA..." },
+  { name:"White Noise", emoji:"🔊", base64:"data:audio/mp3;base64,AAA..." },
+  { name:"River Stream", emoji:"🏞️", base64:"data:audio/mp3;base64,AAA..." },
+  { name:"Night Crickets", emoji:"🦗", base64:"data:audio/mp3;base64,AAA..." }
+];
+
+const grid = document.getElementById('grid');
+const players = [];
+
+sounds.forEach((s, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="icon">${s.emoji}</div>
+      <div>
+        <div style="font-weight:600;">${s.name}</div>
+        <div class="meta">Looping 30s</div>
+      </div>
+    </div>
+    <button class="playBtn" id="play-${i}">Play</button>
+    <input type="range" id="vol-${i}" min="0" max="1" step="0.01" value="0.5">
+  `;
+  grid.appendChild(card);
+
+  const audio = new Audio(s.base64);
+  audio.loop = true;
+  audio.volume = 0.5;
+
+  const playBtn = card.querySelector(`#play-${i}`);
+  const volSlider = card.querySelector(`#vol-${i}`);
+
+  playBtn.addEventListener('click', async () => {
+    if (audio.paused) {
+      await audio.play();
+      playBtn.textContent = 'Pause';
+      playBtn.classList.add('playing');
+    } else {
+      audio.pause();
+      playBtn.textContent = 'Play';
+      playBtn.classList.remove('playing');
+    }
+  });
+
+  volSlider.addEventListener('input', () => {
+    audio.volume = volSlider.value;
+  });
+
+  players.push(audio);
+});
+
+document.getElementById('stopAll').addEventListener('click', () => {
+  players.forEach((a, i) => {
+    a.pause();
+    document.getElementById(`play-${i}`).textContent = 'Play';
+    document.getElementById(`play-${i}`).classList.remove('playing');
+  });
+});
+
+let muted = false;
+document.getElementById('muteAll').addEventListener('click', () => {
+  muted = !muted;
+  players.forEach(a => a.muted = muted);
+  document.getElementById('muteAll').textContent = muted ? 'Unmute All' : 'Mute All';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Virtual Hug Generator</title>
+<style>
+  :root{
+    --bg1:#0f1724; --bg2:#102733;
+    --card:#ffffff; --muted:rgba(255,255,255,0.75);
+    --accent1:#ffd6a5; --accent2:#ffb4a2;
+  }
+  html,body{height:100%; margin:0; font-family:Inter,Segoe UI,Roboto,Arial; background: linear-gradient(135deg,var(--bg1),var(--bg2)); color:var(--card);}
+  .wrap{min-height:100%; display:flex; align-items:center; justify-content:center; padding:28px;}
+  .app{
+    width:100%; max-width:980px; display:grid; gap:22px;
+    grid-template-columns: 1fr 420px;
+    align-items:start;
+  }
+  @media (max-width:900px){ .app{ grid-template-columns: 1fr; } }
+
+  /* Left: controls */
+  .panel{
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    border-radius:14px; padding:20px; box-shadow:0 6px 30px rgba(2,6,23,0.6);
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  h1{margin:0 0 6px; font-size:1.6rem;}
+  p.lead{margin:0 0 12px; color:var(--muted);}
+
+  label{display:block; font-size:0.9rem; margin-top:12px; color:var(--muted);}
+  input[type="text"], textarea, select{
+    width:100%; padding:10px 12px; margin-top:8px; border-radius:10px; border: none;
+    background: rgba(255,255,255,0.06); color:var(--card); outline: none; box-sizing:border-box;
+  }
+  textarea{ min-height:80px; resize:vertical; }
+
+  .row{display:flex; gap:10px; margin-top:12px;}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:10px 14px; border-radius:10px; cursor:pointer; border: none; font-weight:600;
+  }
+  .btn-primary{ background: linear-gradient(90deg,var(--accent1),var(--accent2)); color:#2b2b2b; box-shadow:0 6px 18px rgba(255,182,128,0.12);}
+  .btn-ghost{ background: transparent; border:1px solid rgba(255,255,255,0.06); color:var(--card); }
+
+  /* Right: hug card preview */
+  .preview-wrap{ display:flex; align-items:center; justify-content:center; }
+  .card{
+    width:100%; max-width:420px; padding:20px; border-radius:16px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border:1px solid rgba(255,255,255,0.06);
+    text-align:center; position:relative; overflow:hidden;
+  }
+
+  /* animated heart */
+  .heart-box{ display:flex; align-items:center; justify-content:center; margin:10px 0 8px;}
+  .heart{
+    width:120px; height:120px; display:inline-block; transform-origin:center; 
+    background: radial-gradient(circle at 30% 30%, #fff6e8 0%, transparent 40%),
+                conic-gradient(from 200deg, #ffb4a2, #ff9a9e);
+    border-radius:48% 48% 50% 50% / 55% 55% 45% 45%;
+    box-shadow: 0 10px 40px rgba(255,150,140,0.18), inset 0 -6px 12px rgba(255,255,255,0.04);
+    position:relative;
+    animation: heartPulse 8s ease-in-out infinite;
+  }
+  .heart::before, .heart::after{
+    content:""; position:absolute; width:56px; height:88px; background:inherit; border-radius:50%; top:-28px; 
+  }
+  .heart::before{ left:14px; transform:rotate(-25deg); }
+  .heart::after{ right:14px; transform:rotate(25deg); }
+
+  @keyframes heartPulse{
+    0%{ transform: scale(1); filter: saturate(1) drop-shadow(0 10px 30px rgba(255,120,100,0.08)); }
+    40%{ transform: scale(1.16); filter: saturate(1.08) drop-shadow(0 22px 40px rgba(255,120,100,0.12)); }
+    60%{ transform: scale(1.12); }
+    100%{ transform: scale(1); }
+  }
+
+  .card h2{margin:10px 0 6px; font-size:1.2rem;}
+  .card p{ margin:0; color:var(--muted); padding:0 6px; }
+
+  .meta{ margin-top:14px; display:flex; gap:10px; justify-content:center; align-items:center; }
+  .small{ font-size:0.85rem; color:var(--muted); }
+
+  /* download badge */
+  .actions{ display:flex; gap:10px; justify-content:center; margin-top:16px; }
+
+  /* small footer */
+  .foot{ font-size:0.8rem; color:rgba(255,255,255,0.55); text-align:center; margin-top:8px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="app">
+      <!-- Controls -->
+      <div class="panel">
+        <h1>Virtual Hug Generator 🤗</h1>
+        <p class="lead">Send a warm, animated hug. Personalize it, download it, or email it — no accounts required.</p>
+
+        <label for="toName">Recipient name (optional)</label>
+        <input id="toName" type="text" placeholder="e.g. Sam" />
+
+        <label for="customMsg">Custom message (optional)</label>
+        <textarea id="customMsg" placeholder="Write a short note..."></textarea>
+
+        <label for="mood">Mood / hug style</label>
+        <select id="mood">
+          <option value="gentle">Gentle & soothing</option>
+          <option value="cheer">Cheerful & bright</option>
+          <option value="cozy">Cozy & warm</option>
+        </select>
+
+        <div class="row">
+          <button id="generateBtn" class="btn btn-primary">Send Hug</button>
+          <button id="randomBtn" class="btn btn-ghost">Surprise Me</button>
+        </div>
+
+        <div class="row" style="margin-top:14px">
+          <button id="downloadBtn" class="btn btn-ghost" disabled>Download Hug</button>
+          <button id="emailBtn" class="btn btn-ghost" disabled>Email Hug</button>
+        </div>
+
+        <p class="foot">Tip: click "Surprise Me" to get a random sweet message before sending.</p>
+      </div>
+
+      <!-- Preview -->
+      <div class="preview-wrap">
+        <div class="card" id="hugCard" aria-live="polite">
+          <div class="heart-box"><div class="heart" id="heartEl" aria-hidden="true"></div></div>
+          <h2 id="cardTitle">A virtual hug for you</h2>
+          <p id="cardMessage">Press <strong>Send Hug</strong> to receive a warm, friendly hug.</p>
+          <div class="meta">
+            <div class="small" id="cardFrom">— from a friend</div>
+          </div>
+          <div class="actions">
+            <button id="playAgain" class="btn btn-ghost" style="display:none">Play Again</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+/* ====== DATA ====== */
+const randomHugs = {
+  gentle: [
+    "Sending you a soft hug and a quiet smile.",
+    "A gentle squeeze — you're not alone.",
+    "Wrap yourself in this warm little hug."
+  ],
+  cheer: [
+    "Big bright hug coming your way! 🌞",
+    "A bubbly hug to lift your spirits!",
+    "High-five + hug combo — you got this!"
+  ],
+  cozy: [
+    "A warm blanket of a hug — comfy and safe.",
+    "Here’s a cozy hug with a cup of calm.",
+    "Snuggle-up hug: breathe, rest, repeat."
+  ]
+};
+
+/* ====== ELEM REFS ====== */
+const toName = document.getElementById('toName');
+const customMsg = document.getElementById('customMsg');
+const mood = document.getElementById('mood');
+const generateBtn = document.getElementById('generateBtn');
+const randomBtn = document.getElementById('randomBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const emailBtn = document.getElementById('emailBtn');
+
+const cardTitle = document.getElementById('cardTitle');
+const cardMessage = document.getElementById('cardMessage');
+const cardFrom = document.getElementById('cardFrom');
+const hugCard = document.getElementById('hugCard');
+const playAgain = document.getElementById('playAgain');
+const heartEl = document.getElementById('heartEl');
+
+/* ====== AUDIO: gentle chime via WebAudio ====== */
+let audioCtx = null;
+function playChime(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const ctx = audioCtx;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(440, ctx.currentTime); // A4 start
+  g.gain.setValueAtTime(0, ctx.currentTime);
+  g.gain.linearRampToValueAtTime(0.03, ctx.currentTime + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.2);
+  o.connect(g); g.connect(ctx.destination);
+  o.start();
+  o.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.4);
+  o.stop(ctx.currentTime + 1.1);
+}
+
+/* ====== HELPERS ====== */
+function pickRandom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function makeHugText() {
+  const custom = customMsg.value.trim();
+  const name = toName.value.trim();
+  if(custom) return custom;
+  const style = mood.value || 'gentle';
+  const hug = pickRandom(randomHugs[style]);
+  return name ? `${name}, ${hug}` : hug;
+}
+
+/* ====== RENDER CARD ====== */
+function showHug(){
+  const text = makeHugText();
+  const name = toName.value.trim();
+  cardTitle.textContent = name ? `A hug for ${name}` : 'A virtual hug for you';
+  cardMessage.textContent = text;
+  cardFrom.textContent = "— sent with care";
+  // animate heart (replay animation)
+  heartEl.style.animation = 'none';
+  requestAnimationFrame(()=> {
+    requestAnimationFrame(()=> {
+      heartEl.style.animation = '';
+    });
+  });
+  // enable actions
+  downloadBtn.disabled = false;
+  emailBtn.disabled = false;
+  playAgain.style.display = 'inline-flex';
+  // sound
+  playChime();
+}
+
+/* ====== RANDOMIZE BUTTON ====== */
+randomBtn.addEventListener('click', () => {
+  const style = mood.value || 'gentle';
+  const sample = pickRandom(randomHugs[style]);
+  customMsg.value = sample;
+});
+
+/* ====== GENERATE ====== */
+generateBtn.addEventListener('click', () => {
+  showHug();
+});
+
+/* ====== PLAY AGAIN ====== */
+playAgain.addEventListener('click', () => {
+  // small pulse and sound
+  heartEl.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}], {duration:700, easing:'ease-out'});
+  playChime();
+});
+
+/* ====== DOWNLOAD as PNG using canvas ====== */
+function downloadCardPNG(){
+  // draw simple card snapshot to canvas and download
+  const W = 800, H = 800;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // background (dark gradient)
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0, '#0f2330'); g.addColorStop(1, '#152f3f');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,W,H);
+
+  // big glowing circle
+  const cx = W/2, cy = 260, rad = 260;
+  const g2 = ctx.createRadialGradient(cx,cy,40,cx,cy,rad);
+  g2.addColorStop(0, 'rgba(255,255,255,0.9)');
+  g2.addColorStop(0.35, 'rgba(255,210,180,0.18)');
+  g2.addColorStop(1, 'rgba(50,80,100,0.05)');
+  ctx.fillStyle = g2;
+  ctx.beginPath(); ctx.arc(cx,cy,rad,0,Math.PI*2); ctx.fill();
+
+  // heart (simple)
+  ctx.fillStyle = '#ffb4a2';
+  // draw a heart path
+  ctx.beginPath();
+  const s = 60;
+  ctx.moveTo(cx, cy - s/2);
+  ctx.bezierCurveTo(cx + 2*s, cy - 3*s, cx + 3*s, cy + s, cx, cy + 2.2*s);
+  ctx.bezierCurveTo(cx - 3*s, cy + s, cx - 2*s, cy - 3*s, cx, cy - s/2);
+  ctx.fill();
+
+  // text
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '30px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(cardTitle.textContent, cx, 460);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.font = '22px serif';
+  wrapText(ctx, cardMessage.textContent, cx, 500, 660, 30);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font = '18px sans-serif';
+  ctx.fillText(cardFrom.textContent, cx, 700);
+
+  // download
+  const link = document.createElement('a');
+  link.download = 'virtual-hug.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+
+  // small feedback pulse
+  playChime();
+}
+
+/* small word wrap utility */
+function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+  const words = text.split(' ');
+  let line = '', testLine, metrics, testWidth;
+  for(let n=0; n<words.length; n++){
+    testLine = line + words[n] + ' ';
+    metrics = ctx.measureText(testLine);
+    testWidth = metrics.width;
+    if(testWidth > maxWidth && n > 0){
+      ctx.fillText(line, x, y);
+      line = words[n] + ' ';
+      y += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, y);
+}
+
+downloadBtn.addEventListener('click', downloadCardPNG);
+
+/* ====== EMAIL (mailto) ====== */
+emailBtn.addEventListener('click', () => {
+  const subj = encodeURIComponent('A virtual hug for you 🤗');
+  const bodyLines = [
+    cardTitle.textContent,
+    '',
+    cardMessage.textContent,
+    '',
+    'Sent with care — via Virtual Hug Generator'
+  ];
+  const body = encodeURIComponent(bodyLines.join('\n'));
+  window.location.href = `mailto:?subject=${subj}&body=${body}`;
+});
+
+/* init: disable actions until message generated */
+downloadBtn.disabled = true;
+emailBtn.disabled = true;
+playAgain.style.display = 'none';
+</script>
+</body>
+</html>

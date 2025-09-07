@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CalmMind – Mental Wellness Support</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      background: #f6f9fb;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* Hero Section */
+    header {
+      position: relative;
+      padding: 140px 20px 120px;
+      text-align: center;
+      z-index: 2;
+      background: url('https://images.unsplash.com/photo-1523978591478-c753949ff840?auto=format&fit=crop&w=1600&q=80') no-repeat center center/cover;
+      color: white;
+    }
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 50, 100, 0.55);
+      z-index: 1;
+    }
+    header h1, header p, nav {
+      position: relative; z-index: 2;
+    }
+    header h1 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+    header p { font-size: 1.2rem; margin-bottom: 30px; }
+    nav a {
+      margin: 0 15px;
+      color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      transition: opacity 0.3s;
+    }
+    nav a:hover { opacity: 0.7; }
+
+    section {
+      padding: 4rem 10%;
+      max-width: 1200px;
+      margin: auto;
+    }
+    section h2 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: #2c3e50;
+      text-align: center;
+    }
+    section p {
+      font-size: 1.1rem;
+      color: #555;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    /* About */
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    .about img {
+      width: 100%;
+      border-radius: 20px;
+    }
+
+    /* Services */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      transition: transform 0.2s;
+      text-align: center;
+    }
+    .card:hover { transform: translateY(-5px); }
+    .card h3 { margin-bottom: 1rem; color: #1d3557; }
+
+    a {
+      color: #1d3557;
+    }
+
+    /* Split Sections */
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+      margin-bottom: 4rem;
+    }
+    .split img {
+      width: 100%;
+      border-radius: 20px;
+    }
+    .split .text h3 {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      color: #1d3557;
+    }
+    .split .text p {
+      font-size: 1.1rem;
+      color: #444;
+      text-align: left;
+    }
+
+    /* Testimonials */
+    .testimonial {
+      background: #fff;
+      padding: 2rem;
+      margin: 1rem;
+      border-radius: 15px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+      text-align: center;
+      font-style: italic;
+    }
+    .testimonial strong { display: block; margin-top: 1rem; color: #333; }
+
+    /* FAQ */
+    .faq-item {
+      margin-bottom: 1rem;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 1rem;
+      background: #fff;
+    }
+    .faq-item h4 { margin-bottom: 0.5rem; }
+
+    /* Contact */
+    .contact-form {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    }
+    .contact-form input, .contact-form textarea {
+      width: 100%;
+      padding: 0.8rem;
+      margin: 0.5rem 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    .contact-form button {
+      background: #6ba6ff;
+      color: white;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 30px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .contact-form button:hover { background: #3b82f6; }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.9rem;
+      color: #777;
+    }
+  </style>
+</head>
+<body>
+  <!-- Hero Section -->
+  <header id="home">
+    <h1>Welcome to CalmMind</h1>
+    <p>Your safe space for mental health, stress relief, and healing</p>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#split1">Our Approach</a>
+      <a href="#split2">Why Choose Us</a>
+      <a href="#testimonials">Testimonials</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- About -->
+  <section id="about">
+    <h2>About Us</h2>
+    <div class="about">
+      <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80" alt="therapy session">
+      <div>
+        <p style="text-align: justify;">At CalmMind, we believe that mental wellness is the foundation of a balanced and fulfilling life. Our mission is to make emotional well-being accessible by combining compassionate care with proven, evidence-based strategies. We offer a range of personalized services designed to address your unique needs—whether you’re navigating life’s challenges, building resilience, or seeking to maintain a healthier mindset. With a dedicated team of experienced professionals, CalmMind empowers you to achieve clarity, confidence, and long-term balance. We are committed to creating a supportive environment where you can grow, thrive, and live life with renewed purpose.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services">
+    <h2>Our Services</h2>
+    <p>Explore our wide range of professional support services designed for your wellbeing.</p>
+    <div class="card-grid">
+      <div class="card"><h3><a href="breatheEasy.html" style="text-decoration:none">Breathe Easy</a></h3><p>A tool that can help you to de-stress any where an everywhere.</p></div>
+      <div class="card"><h3><a href="mood.html" style="text-decoration:none">Mood Tracker</a></h3><p>Track your everyday mood and behavior with this tool.</p></div>
+      <div class="card"><h3><a href="virtualHugGen.html" style="text-decoration:none">Virtual Hug Generator</a></h3><p>Send or download personalized messages for some one in need to brighten up their day</p></div>
+      <div class="card"><h3><a href="soundBoard.html" style="text-decoration:none">Sound Board</a></h3><p>Listen to soft and calming sounds from our soundboard.</p></div>
+      <div class="card"><h3><a href="https://www.youtube.com/@RelaxationTherapyLessons/videos" style="text-decoration:none">Youtube Channel</a></h3><p>Listen to our official youtube channel with hour long calming and soft tunes and videos</p></div>
+    </div>
+  </section>
+
+  <!-- Split Section 1 -->
+  <section id="split1">
+    <div class="split">
+      <img src="https://unsplash.com/photos/green-and-white-marble-toys-M_M6w-7ZBD0" alt="therapy approach">
+      <div class="text">
+        <h3>Our Holistic Approach</h3>
+        <p>We combine modern psychology with technology to help you achieve balance in every aspect of your life. Whether it’s managing stress, overcoming anxiety, or building resilience, our holistic approach ensures lasting results.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Split Section 2 -->
+  <section id="split2">
+    <div class="split">
+      <div class="text">
+        <h3>Why Choose CalmMind</h3>
+        <p>With a compassionate team, personalized care, and proven strategies, CalmMind is trusted by hundreds of individuals seeking better mental health. We offer tools and plans using technology, giving you the flexibility to heal at your own pace.</p>
+      </div>
+      <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80" alt="therapy trust">
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section id="testimonials">
+    <h2>What Our Clients Say</h2>
+    <div class="card-grid">
+      <div class="testimonial">“CalmMind helped me through one of the hardest times in my life. I feel stronger and more at peace.” <strong>- Kanika</strong></div>
+      <div class="testimonial">“The tools provided here help manage my stress better and improve my work-life balance.” <strong>- Himanshu</strong></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item"><h4>How do I use these tools ?</h4><p> They are online and can be used anytime at your convienience</p></div>
+    <div class="faq-item"><h4>Is the data conficential ?</h4><p>Yes, all data are 100% private and confidential.</p></div>
+    <div class="faq-item"><h4>Are their pricing plans ?</h4><p>No, Everything on this platform is free for use.</p></div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <h2>Contact Us</h2>
+    <div class="contact-form">
+      <form>
+        <input type="text" placeholder="Your Name" required />
+        <input type="email" placeholder="Your Email" required />
+        <textarea placeholder="Your Message" rows="5" required></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 CalmMind. All rights reserved.</p>
+  </footer>
+</body>
+</html>
